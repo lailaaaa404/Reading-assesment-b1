@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEFR B1 Reading Assessment & Teacher Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHome()">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-book-open text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Global English Institute</h1>
+                    <p class="text-xs text-slate-500 font-medium">B1 Adult Reading Assessment Platform</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- Cloud Status Indicator -->
+                <span id="cloudSyncStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>
+                    <span>Cloud Connected</span>
+                </span>
+                <span id="userStatusBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                    <i class="fa-solid fa-user-graduate mr-1.5 text-slate-400"></i>
+                    <span id="badgeStudentName">Guest Student</span>
+                </span>
+                <button onclick="openTeacherLoginModal()" class="inline-flex items-center px-3.5 py-2 border border-slate-300 shadow-sm text-xs sm:text-sm font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all">
+                    <i class="fa-solid fa-lock text-brand-600 mr-2"></i>
+                    Teacher Access
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+
+        <!-- VIEW 1: STUDENT REGISTRATION -->
+        <section id="viewRegistration" class="max-w-xl mx-auto my-auto w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8 transition-all">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 mb-4">
+                    <i class="fa-solid fa-id-card text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Welcome to Assessment</h2>
+                <p class="text-slate-600 text-sm mt-1">CEFR Level B1 - Intermediate Reading Skills</p>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-xs text-amber-900 leading-relaxed">
+                <div class="font-semibold mb-1 flex items-center">
+                    <i class="fa-solid fa-circle-info mr-2 text-amber-600"></i> Student Instructions:
+                </div>
+                <ul class="list-disc list-inside space-y-1 text-amber-800">
+                    <li>Enter your full name so your teacher can review your score later.</li>
+                    <li>This test contains 3 authentic reading passages (15 questions total).</li>
+                    <li>Read each text carefully and choose the best answer.</li>
+                    <li>You can complete this test on any smartphone, tablet, or PC.</li>
+                </ul>
+            </div>
+
+            <form id="studentRegisterForm" onsubmit="handleStartAssessment(event)" class="space-y-4">
+                <div>
+                    <label for="studentFullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Full Name <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <input type="text" id="studentFullName" required placeholder="e.g. Maria Fernandez" class="block w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="studentGroup" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Class / Group Code (Optional)
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <input type="text" id="studentGroup" placeholder="e.g. Adult B1 - Evening" class="block w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center space-x-2 text-sm sm:text-base">
+                    <span>Begin Reading Assessment</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- VIEW 2: READING ASSESSMENT TEST -->
+        <section id="viewAssessment" class="hidden flex-1 flex-col space-y-6">
+            <!-- Progress Bar Header -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <span id="currentPasscodeBadge" class="bg-brand-100 text-brand-800 text-xs font-semibold px-3 py-1 rounded-full">
+                        Passage <span id="currentPassageNum">1</span> of 3
+                    </span>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base truncate" id="passageTitleDisplay">Loading...</h2>
+                </div>
+                <div class="w-full sm:w-64 bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                    <div id="assessmentProgressBar" class="bg-brand-600 h-full transition-all duration-300" style="width: 33%;"></div>
+                </div>
+            </div>
+
+            <!-- Two Column Split (Text Left / Questions Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+                
+                <!-- Passage Panel -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col max-h-[600px] lg:max-h-[650px]">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-file-alt mr-1"></i> Reading Passage
+                        </span>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium">
+                            <i class="fa-solid fa-font mr-1"></i> CEFR B1 Text
+                        </span>
+                    </div>
+                    <div id="passageContent" class="overflow-y-auto pr-3 custom-scrollbar text-slate-700 leading-relaxed space-y-4 text-sm sm:text-base">
+                        <!-- Passage text injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Questions Panel -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between min-h-[500px]">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
+                                <i class="fa-solid fa-circle-question mr-1"></i> Questions for Passage <span id="questionsPassageNum">1</span>
+                            </span>
+                            <span class="text-xs text-slate-500 font-medium">
+                                Answer all 5 questions
+                            </span>
+                        </div>
+
+                        <div id="questionsContainer" class="space-y-6 max-h-[460px] overflow-y-auto pr-2 custom-scrollbar">
+                            <!-- Questions loaded via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation Footer -->
+                    <div class="pt-6 border-t border-slate-100 flex items-center justify-between mt-6">
+                        <button id="btnPrevPassage" onclick="navigatePassage(-1)" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-left mr-1"></i> Previous
+                        </button>
+
+                        <button id="btnNextPassage" onclick="navigatePassage(1)" class="px-5 py-2.5 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 shadow-sm">
+                            Next Passage <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+
+                        <button id="btnSubmitAssessment" onclick="confirmSubmitAssessment()" class="hidden px-6 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 shadow-md">
+                            Submit Assessment <i class="fa-solid fa-check-circle ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: STUDENT RESULT SUMMARY -->
+        <section id="viewStudentResult" class="hidden max-w-3xl mx-auto my-auto w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 mb-4 shadow-inner">
+                    <i class="fa-solid fa-circle-check text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Assessment Submitted!</h2>
+                <p class="text-slate-600 text-sm mt-1">Your responses have been saved to your teacher's portal.</p>
+            </div>
+
+            <!-- Score Box -->
+            <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 mb-6 text-center flex flex-col sm:flex-row items-center justify-around gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Student Name</p>
+                    <p id="resStudentName" class="text-lg font-bold text-slate-800">Maria Fernandez</p>
+                </div>
+                <div class="border-t sm:border-t-0 sm:border-l border-slate-200 pt-4 sm:pt-0 sm:pl-6">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Score</p>
+                    <p class="text-3xl font-black text-brand-600"><span id="resScore">12</span> / 15</p>
+                </div>
+                <div class="border-t sm:border-t-0 sm:border-l border-slate-200 pt-4 sm:pt-0 sm:pl-6">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">CEFR Proficiency Level</p>
+                    <span id="resProficiencyBadge" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-800">
+                        B1 Intermediate
+                    </span>
+                </div>
+            </div>
+
+            <!-- Detail Breakdown Accordion -->
+            <div class="mb-6">
+                <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center">
+                    <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Question Breakdown
+                </h3>
+                <div id="studentBreakdownList" class="space-y-3 max-h-72 overflow-y-auto custom-scrollbar pr-2">
+                    <!-- Dynamic breakdown -->
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-100">
+                <button onclick="restartAssessment()" class="flex-1 py-3 px-4 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 text-sm text-center">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> Take Test Again
+                </button>
+                <button onclick="openTeacherLoginModal()" class="flex-1 py-3 px-4 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 text-sm text-center">
+                    <i class="fa-solid fa-lock mr-2"></i> Open Teacher Portal
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 4: TEACHER DASHBOARD (AUTHENTICATED) -->
+        <section id="viewTeacherDashboard" class="hidden flex-1 flex-col space-y-6">
+            <!-- Dashboard Banner Header -->
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-2 text-brand-400 text-xs font-bold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-cloud-arrow-up text-emerald-400"></i>
+                        <span>Permanent Cloud Synchronization • Any Device & Account</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold">Class Reading Assessment Analytics</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Real-time cross-device records • Asynchronous student evaluations</p>
+                </div>
+
+                <div class="flex items-center space-x-3 w-full md:w-auto">
+                    <button onclick="fetchTeacherResults()" class="flex-1 md:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-arrows-rotate mr-2" id="syncSpinner"></i> Refresh Data
+                    </button>
+                    <button onclick="exportResultsCSV()" class="flex-1 md:flex-initial px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold shadow-md transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-file-csv mr-2"></i> Export CSV
+                    </button>
+                    <button onclick="exitTeacherPortal()" class="px-3 py-2.5 bg-slate-800 hover:bg-red-900 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-all">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase text-slate-400">Total Submissions</p>
+                        <h3 class="text-2xl font-bold text-slate-800" id="statTotalStudents">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase text-slate-400">Average Class Score</p>
+                        <h3 class="text-2xl font-bold text-slate-800" id="statAvgScore">0 / 15</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase text-slate-400">Highest Score</p>
+                        <h3 class="text-2xl font-bold text-slate-800" id="statMaxScore">0 / 15</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase text-slate-400">Access Key Status</p>
+                        <h3 class="text-sm font-bold text-emerald-600 flex items-center mt-1">
+                            <i class="fa-solid fa-lock mr-1.5 text-xs"></i> Protected
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Submissions Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <h3 class="font-bold text-slate-800 text-base">Student Submissions Log</h3>
+                        <span id="submissionCountBadge" class="bg-slate-100 text-slate-600 text-xs px-2.5 py-0.5 rounded-full font-semibold">0 records</span>
+                    </div>
+
+                    <!-- Filter Search Box -->
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="teacherSearchInput" onkeyup="filterTeacherTable()" placeholder="Search student name..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                                <th class="py-3.5 px-6">Student Name</th>
+                                <th class="py-3.5 px-6">Group / Class</th>
+                                <th class="py-3.5 px-6">Date & Time</th>
+                                <th class="py-3.5 px-6">Score</th>
+                                <th class="py-3.5 px-6">CEFR Rating</th>
+                                <th class="py-3.5 px-6 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyStateTeacher" class="p-12 text-center hidden">
+                    <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mx-auto mb-3">
+                        <i class="fa-solid fa-folder-open text-xl"></i>
+                    </div>
+                    <p class="font-semibold text-slate-700 text-sm">No Student Submissions Found</p>
+                    <p class="text-xs text-slate-400 mt-1">Students can take the reading assessment on any device. Results will appear here automatically.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: TEACHER PASSCODE LOGIN -->
+    <div id="modalTeacherAuth" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-key text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Teacher Authentication</h3>
+                        <p class="text-xs text-slate-500">Restricted Access Dashboard</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherLoginModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleTeacherLogin(event)" class="mt-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Enter Teacher Security Code
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <input type="password" id="teacherPasscodeInput" required autocomplete="off" placeholder="••••••••" class="block w-full pl-10 pr-10 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 tracking-widest">
+                        <button type="button" onclick="togglePasscodeVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMessage" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-lg border border-red-200 font-medium">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Invalid teacher security code. Please try again.
+                </div>
+
+                <div class="pt-2 flex space-x-3">
+                    <button type="button" onclick="closeTeacherLoginModal()" class="flex-1 py-3 px-4 border border-slate-300 rounded-xl text-slate-700 font-medium text-sm hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm shadow-md transition-all">
+                        Unlock Portal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CUSTOM NOTIFICATION & CONFIRMATION MODAL (Replaces browser alerts) -->
+    <div id="modalNotice" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div id="modalNoticeIcon" class="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <h3 id="modalNoticeTitle" class="font-bold text-slate-900 text-base mb-1">Notification</h3>
+            <p id="modalNoticeMessage" class="text-xs text-slate-600 mb-6 leading-relaxed">Message contents...</p>
+            <div id="modalNoticeButtons" class="flex space-x-2">
+                <button id="btnModalNoticeConfirm" class="w-full py-2.5 bg-brand-600 text-white text-xs font-semibold rounded-xl hover:bg-brand-700">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase Config Resolution
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cefr-b1-reading-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                apiKey: "AIzaSyDemoConfigKeyForAssessmentOnly",
+                authDomain: "demo-assessment.firebaseapp.com",
+                projectId: "demo-assessment",
+                storageBucket: "demo-assessment.appspot.com",
+                messagingSenderId: "123456789",
+                appId: "1:123456789:web:abcdef"
+            };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // State Management
+        window.db = db;
+        window.auth = auth;
+        window.appId = appId;
+        window.unsubscribeTeacherListener = null;
+
+        // Auto Authenticate on Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                console.log("Firebase Auth established:", auth.currentUser?.uid);
+                
+                // Update badge to online
+                const cloudBadge = document.getElementById('cloudSyncStatus');
+                if (cloudBadge) cloudBadge.classList.remove('opacity-50');
+            } catch (err) {
+                console.warn("Auth initialization fallback:", err);
+            }
+        });
+
+        // Save Assessment Result Function (Permanent Cloud Firestore)
+        window.saveStudentResultToDB = async function(resultData) {
+            try {
+                if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+                const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reading_assessments');
+                const docRef = await addDoc(resultsCol, {
+                    ...resultData,
+                    timestamp: new Date().toISOString(),
+                    userId: auth.currentUser?.uid || 'anonymous'
+                });
+                console.log("Result permanently saved to Cloud Firestore with ID:", docRef.id);
+                return true;
+            } catch (error) {
+                console.error("Error saving assessment result to cloud:", error);
+                return false;
+            }
+        };
+
+        // Real-Time Listener for Teacher Portal across all devices/accounts
+        window.subscribeTeacherResultsRealtime = function(callback) {
+            if (!auth.currentUser) return null;
+            
+            const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reading_assessments');
+            const q = query(resultsCol);
+
+            if (window.unsubscribeTeacherListener) {
+                window.unsubscribeTeacherListener();
+            }
+
+            window.unsubscribeTeacherListener = onSnapshot(q, (snapshot) => {
+                const results = [];
+                snapshot.forEach(docSnap => {
+                    results.push({
+                        id: docSnap.id,
+                        ...docSnap.data()
+                    });
+                });
+                callback(results);
+            }, (error) => {
+                console.error("Realtime subscription error:", error);
+            });
+
+            return window.unsubscribeTeacherListener;
+        };
+
+        // Fetch All Results for Teacher (Fallback Manual Fetch)
+        window.fetchTeacherResultsFromDB = async function() {
+            try {
+                if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+                const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reading_assessments');
+                const snapshot = await getDocs(resultsCol);
+                const results = [];
+                snapshot.forEach(docSnap => {
+                    results.push({
+                        id: docSnap.id,
+                        ...docSnap.data()
+                    });
+                });
+                return results;
+            } catch (error) {
+                console.error("Error fetching teacher results:", error);
+                return [];
+            }
+        };
+
+        // Delete Single Result
+        window.deleteStudentResultFromDB = async function(docId) {
+            try {
+                if (!auth.currentUser) return false;
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'reading_assessments', docId);
+                await deleteDoc(docRef);
+                return true;
+            } catch (error) {
+                console.error("Error deleting result:", error);
+                return false;
+            }
+        };
+    </script>
+
+    <script>
+        /* ==========================================================================
+           CEFR B1 READING ASSESSMENT CONTENT & LOGIC
+           ========================================================================== */
+        const B1_ASSESSMENT_DATA = [
+            {
+                id: 1,
+                title: "Text 1: The Modern Remote Workplace",
+                passage: `
+                    <p class="mb-3">In recent years, remote work has transformed the traditional office landscape for millions of adult professionals. What began as an emergency response during global disruptions has now become a permanent strategy for many international corporations.</p>
+                    <p class="mb-3">Employees who work from home report higher levels of job satisfaction and greater flexibility. They no longer spend hours in daily commuting traffic, allowing them to balance family responsibilities with professional deadlines. However, organizational psychologists point out that remote work is not without challenges. Many professionals find it difficult to disconnect from work at the end of the day, leading to burnout.</p>
+                    <p>To address these issues, forward-thinking companies are introducing flexible hybrid models. Under this system, staff members spend two or three days working from the main office and the remaining time at home. This compromise ensures that team collaboration and social bonding remain strong while maintaining individual autonomy.</p>
+                `,
+                questions: [
+                    {
+                        id: 'q1_1',
+                        text: "1. What is the main topic of the passage?",
+                        options: [
+                            "A) The history of traffic in major cities",
+                            "B) How remote work has changed professional life",
+                            "C) Why offices will completely close in the future",
+                            "D) The salary differences between office and remote workers"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q1_2',
+                        text: "2. According to the text, what is one major advantage for remote workers?",
+                        options: [
+                            "A) They receive higher salaries than office workers",
+                            "B) They do not have to commute every day",
+                            "C) They work fewer total hours per week",
+                            "D) They do not need to attend team meetings"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q1_3',
+                        text: "3. What warning do psychologists give about working from home?",
+                        options: [
+                            "A) Workers become lazy and stop completing tasks",
+                            "B) Workers spend too much money on home computers",
+                            "C) People may find it hard to stop working at the end of the day",
+                            "D) People lose their professional skills very quickly"
+                        ],
+                        correct: 2 // C
+                    },
+                    {
+                        id: 'q1_4',
+                        text: "4. What does a 'hybrid model' refer to in the text?",
+                        options: [
+                            "A) Working for two different companies simultaneously",
+                            "B) Combining work in the office with work from home",
+                            "C) Using both computers and paper documents",
+                            "D) Changing careers every three years"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q1_5',
+                        text: "5. What is the meaning of the word 'autonomy' in the final paragraph?",
+                        options: [
+                            "A) Independence and personal freedom",
+                            "B) Financial debt",
+                            "C) Technical assistance",
+                            "D) Transport speed"
+                        ],
+                        correct: 0 // A
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Text 2: Cultural Adaptation & Living Abroad",
+                passage: `
+                    <p class="mb-3">Moving to a new country as an adult can be both an exciting adventure and a significant emotional test. Many expatriates report going through distinct emotional stages during their first year overseas, a phenomenon commonly referred to by sociologists as 'culture shock'.</p>
+                    <p class="mb-3">The initial phase is often called the 'honeymoon stage'. Everything in the new destination seems novel, charming, and superior to life back home. However, as daily routines begin—such as opening a bank account, finding accommodation, or understanding local bureaucracy—frustration often sets in. Language barriers can make small everyday tasks feel overwhelming.</p>
+                    <p>Over time, most individuals enter the integration phase. They develop coping mechanisms, make local friends, and learn to accept cultural differences without feeling threatened. Language experts emphasize that adults who make a conscious effort to learn local customs adapt significantly faster than those who isolate themselves in expatriate communities.</p>
+                `,
+                questions: [
+                    {
+                        id: 'q2_1',
+                        text: "6. What is the text primarily discussing?",
+                        options: [
+                            "A) How to get a tourist visa quickly",
+                            "B) The psychological stages of adapting to life in a new country",
+                            "C) The best cities in the world for international holidays",
+                            "D) How to start an international business"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q2_2',
+                        text: "7. How do people usually feel during the 'honeymoon stage'?",
+                        options: [
+                            "A) Frustrated by bureaucratic paperwork",
+                            "B) Excited and fascinated by their new surroundings",
+                            "C) Lonely and eager to return home immediately",
+                            "D) Worried about finding a job"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q2_3',
+                        text: "8. When does frustration usually begin to appear?",
+                        options: [
+                            "A) Before leaving your home country",
+                            "B) After five years of living abroad",
+                            "C) When handling practical daily chores and routines",
+                            "D) As soon as you arrive at the airport"
+                        ],
+                        correct: 2 // C
+                    },
+                    {
+                        id: 'q2_4',
+                        text: "9. What advice do language experts give to adults living abroad?",
+                        options: [
+                            "A) Speak only in your native language with family",
+                            "B) Avoid interacting with local citizens",
+                            "C) Actively engage with local customs and culture",
+                            "D) Return home every three months"
+                        ],
+                        correct: 2 // C
+                    },
+                    {
+                        id: 'q2_5',
+                        text: "10. In paragraph 2, what does the word 'novel' mean?",
+                        options: [
+                            "A) A long story book",
+                            "B) New and unusual",
+                            "C) Expensive and luxurious",
+                            "D) Difficult and dangerous"
+                        ],
+                        correct: 1 // B
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Text 3: Urban Farming & Future Cities",
+                passage: `
+                    <p class="mb-3">As global urban populations continue to grow, city planners face an urgent challenge: how to supply fresh, healthy food without increasing transportation emissions. One innovative solution gaining global popularity is vertical urban farming.</p>
+                    <p class="mb-3">Vertical farms use controlled indoor environments to grow crops in stacked layers. Instead of relying on natural soil and sunlight, these facilities use energy-efficient LED lighting and automated water delivery systems. Because crops are protected from extreme weather events such as floods or droughts, production remains steady throughout the entire year.</p>
+                    <p>Critics argue that building vertical farms requires high initial investments and substantial electricity. However, supporters emphasize that urban farming uses up to 95% less water than traditional agriculture and eliminates the need for chemical pesticides. Furthermore, producing food directly inside cities dramatically reduces long-distance transport costs and food waste.</p>
+                `,
+                questions: [
+                    {
+                        id: 'q3_1',
+                        text: "11. Why are city planners interested in vertical farming?",
+                        options: [
+                            "A) To create more parks for tourists",
+                            "B) To supply fresh food locally and lower transport pollution",
+                            "C) To build cheaper apartment buildings",
+                            "D) To replace all traditional farmers immediately"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q3_2',
+                        text: "12. How do vertical farms replace natural sunlight?",
+                        options: [
+                            "A) By using mirrors on building roofs",
+                            "B) By using energy-efficient LED lights",
+                            "C) By growing plants only during daytime",
+                            "D) By using nuclear power plants"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q3_3',
+                        text: "13. What is one major advantage of vertical farms regarding weather?",
+                        options: [
+                            "A) They generate natural rain inside the building",
+                            "B) Crops are protected from severe storms and droughts",
+                            "C) They can only operate during warm summer months",
+                            "D) They make the city weather warmer"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q3_4',
+                        text: "14. What is a common criticism of vertical farming mentioned in the text?",
+                        options: [
+                            "A) Vegetables grown indoors have no taste",
+                            "B) It requires significant start-up capital and energy",
+                            "C) Plants grow much slower than on traditional farms",
+                            "D) It uses too many chemical pesticides"
+                        ],
+                        correct: 1 // B
+                    },
+                    {
+                        id: 'q3_5',
+                        text: "15. How much less water can vertical farming use compared to traditional farming?",
+                        options: [
+                            "A) Up to 10% less",
+                            "B) Up to 50% less",
+                            "C) Up to 95% less",
+                            "D) Exactly the same amount"
+                        ],
+                        correct: 2 // C
+                    }
+                ]
+            }
+        ];
+
+        // Secret passcode for teacher authentication
+        const TEACHER_SECRET_PASSCODE = "TEACHER2026";
+
+        // Global State Variables
+        let currentStudent = { name: "", group: "" };
+        let currentPassageIndex = 0;
+        let studentAnswers = {}; // key: question_id -> value: selected_option_index
+        let teacherSubmissions = [];
+        let activeStudentDetail = null;
+
+        /* ==========================================================================
+           CUSTOM NON-BLOCKING UI NOTIFICATION SYSTEM (Replaces alert and confirm)
+           ========================================================================== */
+        function showCustomNotice(title, message, isConfirm = false, onConfirm = null) {
+            document.getElementById('modalNoticeTitle').innerText = title;
+            document.getElementById('modalNoticeMessage').innerText = message;
+            
+            const btnContainer = document.getElementById('modalNoticeButtons');
+            btnContainer.innerHTML = '';
+
+            if (isConfirm) {
+                const btnCancel = document.createElement('button');
+                btnCancel.className = "flex-1 py-2.5 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50";
+                btnCancel.innerText = "Cancel";
+                btnCancel.onclick = () => closeCustomNotice();
+
+                const btnOk = document.createElement('button');
+                btnOk.className = "flex-1 py-2.5 bg-brand-600 text-white text-xs font-semibold rounded-xl hover:bg-brand-700 shadow-sm";
+                btnOk.innerText = "Confirm";
+                btnOk.onclick = () => {
+                    closeCustomNotice();
+                    if (onConfirm) onConfirm();
+                };
+
+                btnContainer.appendChild(btnCancel);
+                btnContainer.appendChild(btnOk);
+            } else {
+                const btnOk = document.createElement('button');
+                btnOk.className = "w-full py-2.5 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800";
+                btnOk.innerText = "Understand";
+                btnOk.onclick = () => closeCustomNotice();
+                btnContainer.appendChild(btnOk);
+            }
+
+            document.getElementById('modalNotice').classList.remove('hidden');
+        }
+
+        function closeCustomNotice() {
+            document.getElementById('modalNotice').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           STUDENT ASSESSMENT LOGIC
+           ========================================================================== */
+        function handleStartAssessment(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('studentFullName').value.trim();
+            const groupInput = document.getElementById('studentGroup').value.trim();
+
+            if (!nameInput) return;
+
+            currentStudent = {
+                name: nameInput,
+                group: groupInput || "General Adult B1"
+            };
+
+            // Update Header status
+            document.getElementById('badgeStudentName').innerText = currentStudent.name;
+            document.getElementById('userStatusBadge').classList.remove('hidden');
+
+            // Reset state
+            currentPassageIndex = 0;
+            studentAnswers = {};
+
+            // Render First Passage
+            renderPassageView();
+            showView('viewAssessment');
+        }
+
+        function renderPassageView() {
+            const data = B1_ASSESSMENT_DATA[currentPassageIndex];
+
+            // Render Titles & Text
+            document.getElementById('currentPassageNum').innerText = currentPassageIndex + 1;
+            document.getElementById('questionsPassageNum').innerText = currentPassageIndex + 1;
+            document.getElementById('passageTitleDisplay').innerText = data.title;
+            document.getElementById('passageContent').innerHTML = data.passage;
+
+            // Update Progress bar
+            const progressPercent = Math.round(((currentPassageIndex + 1) / B1_ASSESSMENT_DATA.length) * 100);
+            document.getElementById('assessmentProgressBar').style.width = `${progressPercent}%`;
+
+            // Render Questions
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+
+            data.questions.forEach(q => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3";
+
+                let optionsHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const isChecked = studentAnswers[q.id] === idx;
+                    optionsHTML += `
+                        <label class="flex items-start space-x-3 p-3 bg-white border ${isChecked ? 'border-brand-500 ring-2 ring-brand-100 bg-brand-50/30' : 'border-slate-200'} rounded-lg cursor-pointer hover:border-brand-300 transition-all">
+                            <input type="radio" name="${q.id}" value="${idx}" ${isChecked ? 'checked' : ''} onchange="selectAnswer('${q.id}', ${idx})" class="mt-0.5 text-brand-600 focus:ring-brand-500">
+                            <span class="text-xs sm:text-sm text-slate-700 font-medium">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-snug">${q.text}</h4>
+                    <div class="space-y-2 mt-2">
+                        ${optionsHTML}
+                    </div>
+                `;
+                questionsContainer.appendChild(qDiv);
+            });
+
+            // Update Navigation Buttons
+            const btnPrev = document.getElementById('btnPrevPassage');
+            const btnNext = document.getElementById('btnNextPassage');
+            const btnSubmit = document.getElementById('btnSubmitAssessment');
+
+            btnPrev.disabled = (currentPassageIndex === 0);
+            
+            if (currentPassageIndex === B1_ASSESSMENT_DATA.length - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+            }
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            studentAnswers[questionId] = optionIndex;
+            renderPassageView(); // refresh selection state styling
+        }
+
+        function navigatePassage(direction) {
+            currentPassageIndex += direction;
+            renderPassageView();
+            // Scroll questions to top
+            document.getElementById('questionsContainer').scrollTop = 0;
+        }
+
+        async function confirmSubmitAssessment() {
+            // Count total answered
+            let totalQuestions = 0;
+            B1_ASSESSMENT_DATA.forEach(p => totalQuestions += p.questions.length);
+
+            const answeredCount = Object.keys(studentAnswers).length;
+
+            if (answeredCount < totalQuestions) {
+                showCustomNotice(
+                    "Incomplete Answers", 
+                    `You have answered ${answeredCount} out of ${totalQuestions} questions. Do you still want to submit your assessment?`, 
+                    true, 
+                    async () => { await executeAssessmentSubmission(totalQuestions); }
+                );
+            } else {
+                await executeAssessmentSubmission(totalQuestions);
+            }
+        }
+
+        async function executeAssessmentSubmission(totalQuestions) {
+            // Calculate score
+            let score = 0;
+            const detailedAnswers = [];
+
+            B1_ASSESSMENT_DATA.forEach(p => {
+                p.questions.forEach(q => {
+                    const selected = studentAnswers[q.id];
+                    const isCorrect = (selected === q.correct);
+                    if (isCorrect) score++;
+
+                    detailedAnswers.push({
+                        questionId: q.id,
+                        questionText: q.text,
+                        selectedOption: selected !== undefined ? q.options[selected] : "Not Answered",
+                        correctOption: q.options[q.correct],
+                        isCorrect: isCorrect
+                    });
+                });
+            });
+
+            const percent = Math.round((score / totalQuestions) * 100);
+            let proficiencyLevel = "Below B1 (Elementary)";
+            if (percent >= 80) proficiencyLevel = "High B1 / Ready for B2";
+            else if (percent >= 55) proficiencyLevel = "Solid B1 (Intermediate)";
+
+            const resultPayload = {
+                studentName: currentStudent.name,
+                group: currentStudent.group,
+                score: score,
+                total: totalQuestions,
+                percentage: percent,
+                cefrLevel: proficiencyLevel,
+                answers: detailedAnswers,
+                dateSubmitted: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            };
+
+            // Save to Cloud Firestore
+            await window.saveStudentResultToDB(resultPayload);
+
+            // Display Results Screen
+            document.getElementById('resStudentName').innerText = currentStudent.name;
+            document.getElementById('resScore').innerText = score;
+            
+            const badge = document.getElementById('resProficiencyBadge');
+            badge.innerText = proficiencyLevel;
+            if (percent >= 80) {
+                badge.className = "inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            } else if (percent >= 55) {
+                badge.className = "inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-800";
+            } else {
+                badge.className = "inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            }
+
+            // Breakdown rendering
+            const breakdownContainer = document.getElementById('studentBreakdownList');
+            breakdownContainer.innerHTML = '';
+
+            detailedAnswers.forEach((ans, i) => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg border text-xs sm:text-sm ${ans.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-red-50/50 border-red-200'}`;
+                item.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <span class="font-bold text-slate-800">${ans.questionText}</span>
+                        <span class="ml-2 font-semibold ${ans.isCorrect ? 'text-emerald-600' : 'text-red-600'}">
+                            ${ans.isCorrect ? '<i class="fa-solid fa-check"></i> Correct' : '<i class="fa-solid fa-xmark"></i> Incorrect'}
+                        </span>
+                    </div>
+                    <div class="mt-1 text-slate-600">
+                        <span>Your answer: <strong>${ans.selectedOption}</strong></span>
+                        ${!ans.isCorrect ? `<br><span class="text-emerald-700">Correct answer: <strong>${ans.correctOption}</strong></span>` : ''}
+                    </div>
+                `;
+                breakdownContainer.appendChild(item);
+            });
+
+            showView('viewStudentResult');
+        }
+
+        function restartAssessment() {
+            showView('viewRegistration');
+        }
+
+        /* ==========================================================================
+           TEACHER AUTHENTICATION & REALTIME PORTAL
+           ========================================================================== */
+        function openTeacherLoginModal() {
+            document.getElementById('teacherPasscodeInput').value = '';
+            document.getElementById('loginErrorMessage').classList.add('hidden');
+            document.getElementById('modalTeacherAuth').classList.remove('hidden');
+        }
+
+        function closeTeacherLoginModal() {
+            document.getElementById('modalTeacherAuth').classList.add('hidden');
+        }
+
+        function togglePasscodeVisibility() {
+            const input = document.getElementById('teacherPasscodeInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        async function handleTeacherLogin(e) {
+            e.preventDefault();
+            const inputCode = document.getElementById('teacherPasscodeInput').value.trim();
+
+            if (inputCode === TEACHER_SECRET_PASSCODE) {
+                closeTeacherLoginModal();
+                showView('viewTeacherDashboard');
+                
+                // Initialize Realtime Listener so submissions on ANY device appear automatically
+                if (window.subscribeTeacherResultsRealtime) {
+                    window.subscribeTeacherResultsRealtime((results) => {
+                        teacherSubmissions = results;
+                        renderTeacherTable(teacherSubmissions);
+                        calculateTeacherStats(teacherSubmissions);
+                    });
+                } else {
+                    await fetchTeacherResults();
+                }
+            } else {
+                document.getElementById('loginErrorMessage').classList.remove('hidden');
+            }
+        }
+
+        function exitTeacherPortal() {
+            if (window.unsubscribeTeacherListener) {
+                window.unsubscribeTeacherListener();
+            }
+            showView('viewRegistration');
+        }
+
+        /* ==========================================================================
+           TEACHER DATA DASHBOARD & ANALYTICS
+           ========================================================================== */
+        async function fetchTeacherResults() {
+            const spinner = document.getElementById('syncSpinner');
+            if (spinner) spinner.classList.add('fa-spin');
+
+            teacherSubmissions = await window.fetchTeacherResultsFromDB();
+
+            if (spinner) spinner.classList.remove('fa-spin');
+
+            renderTeacherTable(teacherSubmissions);
+            calculateTeacherStats(teacherSubmissions);
+        }
+
+        function calculateTeacherStats(data) {
+            const total = data.length;
+            document.getElementById('statTotalStudents').innerText = total;
+            document.getElementById('submissionCountBadge').innerText = `${total} submission${total !== 1 ? 's' : ''}`;
+
+            if (total === 0) {
+                document.getElementById('statAvgScore').innerText = "0 / 15";
+                document.getElementById('statMaxScore').innerText = "0 / 15";
+                return;
+            }
+
+            let sumScore = 0;
+            let maxScore = 0;
+
+            data.forEach(item => {
+                sumScore += (item.score || 0);
+                if ((item.score || 0) > maxScore) maxScore = item.score;
+            });
+
+            const avg = (sumScore / total).toFixed(1);
+            document.getElementById('statAvgScore').innerText = `${avg} / 15`;
+            document.getElementById('statMaxScore').innerText = `${maxScore} / 15`;
+        }
+
+        function renderTeacherTable(data) {
+            const tbody = document.getElementById('teacherTableBody');
+            const emptyState = document.getElementById('emptyStateTeacher');
+            tbody.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // Sort by latest submitted
+            const sorted = [...data].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+            sorted.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+
+                let badgeClass = "bg-slate-100 text-slate-800";
+                if (row.percentage >= 80) badgeClass = "bg-emerald-100 text-emerald-800";
+                else if (row.percentage >= 55) badgeClass = "bg-blue-100 text-blue-800";
+                else badgeClass = "bg-amber-100 text-amber-800";
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6 font-semibold text-slate-900">${row.studentName || 'Anonymous'}</td>
+                    <td class="py-4 px-6 text-slate-600">${row.group || 'N/A'}</td>
+                    <td class="py-4 px-6 text-slate-500 text-xs">${row.dateSubmitted || 'N/A'}</td>
+                    <td class="py-4 px-6 font-bold text-slate-800">${row.score || 0} / ${row.total || 15} <span class="text-xs font-normal text-slate-400">(${row.percentage || 0}%)</span></td>
+                    <td class="py-4 px-6">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">
+                            ${row.cefrLevel || 'B1'}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6 text-right space-x-2">
+                        <button onclick="openStudentDetailModal('${row.id}')" class="px-3 py-1.5 bg-brand-50 text-brand-700 hover:bg-brand-100 font-semibold rounded-lg text-xs transition-all">
+                            <i class="fa-solid fa-eye mr-1"></i> Review
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterTeacherTable() {
+            const query = document.getElementById('teacherSearchInput').value.toLowerCase();
+            const filtered = teacherSubmissions.filter(item => 
+                (item.studentName && item.studentName.toLowerCase().includes(query)) ||
+                (item.group && item.group.toLowerCase().includes(query))
+            );
+            renderTeacherTable(filtered);
+        }
+
+        function openStudentDetailModal(docId) {
+            const studentRecord = teacherSubmissions.find(s => s.id === docId);
+            if (!studentRecord) return;
+
+            activeStudentDetail = studentRecord;
+
+            document.getElementById('modalDetailStudentName').innerText = studentRecord.studentName;
+            document.getElementById('modalDetailMeta').innerText = `Group: ${studentRecord.group || 'N/A'} • Submitted: ${studentRecord.dateSubmitted || 'N/A'}`;
+            document.getElementById('modalDetailScore').innerText = `${studentRecord.score}/${studentRecord.total || 15}`;
+            document.getElementById('modalDetailPercent').innerText = `${studentRecord.percentage}%`;
+            document.getElementById('modalDetailGroup').innerText = studentRecord.group || 'N/A';
+
+            const container = document.getElementById('modalDetailAnswersList');
+            container.innerHTML = '';
+
+            if (studentRecord.answers && studentRecord.answers.length > 0) {
+                studentRecord.answers.forEach(ans => {
+                    const card = document.createElement('div');
+                    card.className = `p-3 rounded-xl border text-xs sm:text-sm ${ans.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-red-50/50 border-red-200'}`;
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between font-semibold text-slate-800">
+                            <span>${ans.questionText}</span>
+                            <span class="${ans.isCorrect ? 'text-emerald-600' : 'text-red-600'}">
+                                ${ans.isCorrect ? '<i class="fa-solid fa-check-circle"></i>' : '<i class="fa-solid fa-times-circle"></i>'}
+                            </span>
+                        </div>
+                        <div class="mt-1.5 text-slate-600 space-y-0.5">
+                            <div>Student's Selection: <strong class="${ans.isCorrect ? 'text-emerald-700' : 'text-red-700'}">${ans.selectedOption}</strong></div>
+                            ${!ans.isCorrect ? `<div>Correct Answer: <strong class="text-emerald-700">${ans.correctOption}</strong></div>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } else {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">No detailed question logs available for this entry.</p>`;
+            }
+
+            document.getElementById('modalStudentDetail').classList.remove('hidden');
+        }
+
+        function closeStudentDetailModal() {
+            document.getElementById('modalStudentDetail').classList.add('hidden');
+            activeStudentDetail = null;
+        }
+
+        async function deleteStudentSubmission() {
+            if (!activeStudentDetail) return;
+            
+            showCustomNotice(
+                "Delete Record", 
+                `Are you sure you want to permanently delete ${activeStudentDetail.studentName}'s assessment record from the cloud?`, 
+                true, 
+                async () => {
+                    const deleted = await window.deleteStudentResultFromDB(activeStudentDetail.id);
+                    if (deleted) {
+                        closeStudentDetailModal();
+                        await fetchTeacherResults();
+                    }
+                }
+            );
+        }
+
+        function exportResultsCSV() {
+            if (!teacherSubmissions || teacherSubmissions.length === 0) {
+                showCustomNotice("No Submissions", "There are currently no student submissions saved in the database to export.");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,Student Name,Group,Date Submitted,Score,Total,Percentage,CEFR Rating\n";
+
+            teacherSubmissions.forEach(row => {
+                const name = `"${(row.studentName || '').replace(/"/g, '""')}"`;
+                const group = `"${(row.group || '').replace(/"/g, '""')}"`;
+                const date = `"${(row.dateSubmitted || '').replace(/"/g, '""')}"`;
+                const cefr = `"${(row.cefrLevel || '').replace(/"/g, '""')}"`;
+                csvContent += `${name},${group},${date},${row.score || 0},${row.total || 15},${row.percentage || 0}%,${cefr}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `CEFR_B1_Reading_Results_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
